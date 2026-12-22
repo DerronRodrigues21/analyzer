@@ -1,0 +1,518 @@
+{
+  "overview": {
+    "total_messages": 375,
+    "text_messages": 352,
+    "total_turns": 313,
+    "total_sessions": 60,
+    "active_days": 60,
+    "span_days": 114,
+    "messages_per_active_day": 6.25,
+    "date_start": "2026-01-05",
+    "date_end": "2026-04-28",
+    "speaker_count": 2,
+    "speakers": [
+      "Alex",
+      "Sam"
+    ],
+    "msg_type_counts": {
+      "text": 352,
+      "shared_link": 10,
+      "media": 9,
+      "system": 3,
+      "empty": 1
+    }
+  },
+  "speakers": {
+    "Alex": {
+      "message_count": 187,
+      "message_share_pct": 49.9,
+      "text_count": 171,
+      "turn_count": 151,
+      "avg_words_per_msg": 7.8304,
+      "avg_burst_length": 1.1325,
+      "emoji_rate_per_100_msgs": 11.7,
+      "total_emojis": 20,
+      "reactions_received": 18,
+      "media_sent": 7,
+      "shared_links": 7,
+      "mean_sentiment": 0.3947,
+      "mean_vader": 0.2741,
+      "positive_pct": 55.0,
+      "neutral_pct": 28.5,
+      "negative_pct": 16.6,
+      "top_emotions": {
+        "approval": 0.145,
+        "admiration": 0.1227,
+        "curiosity": 0.0662,
+        "gratitude": 0.0539,
+        "amusement": 0.0492,
+        "joy": 0.0387,
+        "annoyance": 0.036,
+        "excitement": 0.0315
+      }
+    },
+    "Sam": {
+      "message_count": 188,
+      "message_share_pct": 50.1,
+      "text_count": 181,
+      "turn_count": 162,
+      "avg_words_per_msg": 8.0276,
+      "avg_burst_length": 1.1173,
+      "emoji_rate_per_100_msgs": 13.8,
+      "total_emojis": 25,
+      "reactions_received": 13,
+      "media_sent": 2,
+      "shared_links": 3,
+      "mean_sentiment": 0.4078,
+      "mean_vader": 0.2145,
+      "positive_pct": 54.9,
+      "neutral_pct": 30.9,
+      "negative_pct": 14.2,
+      "top_emotions": {
+        "approval": 0.1372,
+        "admiration": 0.1244,
+        "amusement": 0.0712,
+        "joy": 0.0673,
+        "curiosity": 0.0644,
+        "excitement": 0.0528,
+        "love": 0.0324,
+        "confusion": 0.0305
+      }
+    }
+  },
+  "initiations": {
+    "Alex": {
+      "count": 29,
+      "pct": 48.3
+    },
+    "Sam": {
+      "count": 31,
+      "pct": 51.7
+    }
+  },
+  "latency": {
+    "by_speaker": {
+      "Alex": {
+        "count": 131,
+        "median_min": 2.0,
+        "p25_min": 2.0,
+        "p75_min": 3.0
+      },
+      "Sam": {
+        "count": 136,
+        "median_min": 2.0,
+        "p25_min": 2.0,
+        "p75_min": 3.0
+      }
+    },
+    "trend": [
+      {
+        "period": "2026-01-05",
+        "sender": "Alex",
+        "median_min": 2.0,
+        "count": 12
+      },
+      {
+        "period": "2026-01-05",
+        "sender": "Sam",
+        "median_min": 3.0,
+        "count": 13
+      },
+      {
+        "period": "2026-01-12",
+        "sender": "Alex",
+        "median_min": 3.0,
+        "count": 8
+      },
+      {
+        "period": "2026-01-12",
+        "sender": "Sam",
+        "median_min": 2.5,
+        "count": 6
+      },
+      {
+        "period": "2026-01-19",
+        "sender": "Alex",
+        "median_min": 2.0,
+        "count": 9
+      },
+      {
+        "period": "2026-01-19",
+        "sender": "Sam",
+        "median_min": 3.0,
+        "count": 9
+      },
+      {
+        "period": "2026-01-26",
+        "sender": "Alex",
+        "median_min": 2.0,
+        "count": 8
+      },
+      {
+        "period": "2026-01-26",
+        "sender": "Sam",
+        "median_min": 2.0,
+        "count": 9
+      },
+      {
+        "period": "2026-02-02",
+        "sender": "Alex",
+        "median_min": 2.5,
+        "count": 12
+      },
+      {
+        "period": "2026-02-02",
+        "sender": "Sam",
+        "median_min": 2.0,
+        "count": 10
+      },
+      {
+        "period": "2026-02-09",
+        "sender": "Alex",
+        "median_min": 2.0,
+        "count": 7
+      },
+      {
+        "period": "2026-02-09",
+        "sender": "Sam",
+        "median_min": 2.0,
+        "count": 8
+      },
+      {
+        "period": "2026-02-16",
+        "sender": "Alex",
+        "median_min": 2.0,
+        "count": 9
+      },
+      {
+        "period": "2026-02-16",
+        "sender": "Sam",
+        "median_min": 2.0,
+        "count": 11
+      },
+      {
+        "period": "2026-02-23",
+        "sender": "Alex",
+        "median_min": 2.0,
+        "count": 4
+      },
+      {
+        "period": "2026-02-23",
+        "sender": "Sam",
+        "median_min": 2.5,
+        "count": 4
+      },
+      {
+        "period": "2026-03-02",
+        "sender": "Alex",
+        "median_min": 2.0,
+        "count": 8
+      },
+      {
+        "period": "2026-03-02",
+        "sender": "Sam",
+        "median_min": 2.0,
+        "count": 8
+      },
+      {
+        "period": "2026-03-09",
+        "sender": "Alex",
+        "median_min": 2.0,
+        "count": 7
+      },
+      {
+        "period": "2026-03-09",
+        "sender": "Sam",
+        "median_min": 2.5,
+        "count": 6
+      },
+      {
+        "period": "2026-03-16",
+        "sender": "Alex",
+        "median_min": 2.0,
+        "count": 8
+      },
+      {
+        "period": "2026-03-16",
+        "sender": "Sam",
+        "median_min": 2.0,
+        "count": 8
+      },
+      {
+        "period": "2026-03-23",
+        "sender": "Alex",
+        "median_min": 2.0,
+        "count": 5
+      },
+      {
+        "period": "2026-03-23",
+        "sender": "Sam",
+        "median_min": 2.0,
+        "count": 7
+      },
+      {
+        "period": "2026-03-30",
+        "sender": "Alex",
+        "median_min": 2.0,
+        "count": 6
+      },
+      {
+        "period": "2026-03-30",
+        "sender": "Sam",
+        "median_min": 2.0,
+        "count": 8
+      },
+      {
+        "period": "2026-04-06",
+        "sender": "Alex",
+        "median_min": 2.0,
+        "count": 7
+      },
+      {
+        "period": "2026-04-06",
+        "sender": "Sam",
+        "median_min": 2.0,
+        "count": 8
+      },
+      {
+        "period": "2026-04-13",
+        "sender": "Alex",
+        "median_min": 2.0,
+        "count": 7
+      },
+      {
+        "period": "2026-04-13",
+        "sender": "Sam",
+        "median_min": 2.0,
+        "count": 8
+      },
+      {
+        "period": "2026-04-20",
+        "sender": "Alex",
+        "median_min": 2.0,
+        "count": 12
+      },
+      {
+        "period": "2026-04-20",
+        "sender": "Sam",
+        "median_min": 2.0,
+        "count": 11
+      },
+      {
+        "period": "2026-04-27",
+        "sender": "Alex",
+        "median_min": 2.0,
+        "count": 2
+      },
+      {
+        "period": "2026-04-27",
+        "sender": "Sam",
+        "median_min": 2.0,
+        "count": 2
+      }
+    ]
+  },
+  "mirroring": {
+    "speakers": [
+      "Sam",
+      "Alex"
+    ],
+    "r": 0.4641,
+    "p_value": 0.0002,
+    "n_sessions": 60
+  },
+  "timeline": {
+    "freq": "W",
+    "records": [
+      {
+        "period": "2026-01-05",
+        "volume": 40,
+        "overall_sentiment": 0.5195,
+        "by_speaker": {
+          "Alex": 0.5405,
+          "Sam": 0.4985
+        }
+      },
+      {
+        "period": "2026-01-12",
+        "volume": 21,
+        "overall_sentiment": 0.5184,
+        "by_speaker": {
+          "Alex": 0.6513,
+          "Sam": 0.4021
+        }
+      },
+      {
+        "period": "2026-01-19",
+        "volume": 26,
+        "overall_sentiment": 0.4176,
+        "by_speaker": {
+          "Alex": 0.4131,
+          "Sam": 0.4213
+        }
+      },
+      {
+        "period": "2026-01-26",
+        "volume": 22,
+        "overall_sentiment": 0.4559,
+        "by_speaker": {
+          "Alex": 0.3172,
+          "Sam": 0.5694
+        }
+      },
+      {
+        "period": "2026-02-02",
+        "volume": 29,
+        "overall_sentiment": -0.2179,
+        "by_speaker": {
+          "Alex": -0.1661,
+          "Sam": -0.274
+        }
+      },
+      {
+        "period": "2026-02-09",
+        "volume": 20,
+        "overall_sentiment": 0.1123,
+        "by_speaker": {
+          "Alex": 0.1571,
+          "Sam": 0.0676
+        }
+      },
+      {
+        "period": "2026-02-16",
+        "volume": 28,
+        "overall_sentiment": -0.0221,
+        "by_speaker": {
+          "Alex": -0.0551,
+          "Sam": 0.0054
+        }
+      },
+      {
+        "period": "2026-02-23",
+        "volume": 10,
+        "overall_sentiment": 0.4679,
+        "by_speaker": {
+          "Alex": 0.5545,
+          "Sam": 0.4101
+        }
+      },
+      {
+        "period": "2026-03-02",
+        "volume": 23,
+        "overall_sentiment": 0.6411,
+        "by_speaker": {
+          "Alex": 0.4576,
+          "Sam": 0.8247
+        }
+      },
+      {
+        "period": "2026-03-09",
+        "volume": 20,
+        "overall_sentiment": 0.6888,
+        "by_speaker": {
+          "Alex": 0.7337,
+          "Sam": 0.6382
+        }
+      },
+      {
+        "period": "2026-03-16",
+        "volume": 22,
+        "overall_sentiment": 0.7307,
+        "by_speaker": {
+          "Alex": 0.6877,
+          "Sam": 0.7785
+        }
+      },
+      {
+        "period": "2026-03-23",
+        "volume": 16,
+        "overall_sentiment": 0.5051,
+        "by_speaker": {
+          "Alex": 0.5643,
+          "Sam": 0.4607
+        }
+      },
+      {
+        "period": "2026-03-30",
+        "volume": 18,
+        "overall_sentiment": 0.2931,
+        "by_speaker": {
+          "Alex": 0.1969,
+          "Sam": 0.3786
+        }
+      },
+      {
+        "period": "2026-04-06",
+        "volume": 22,
+        "overall_sentiment": 0.3727,
+        "by_speaker": {
+          "Alex": 0.0768,
+          "Sam": 0.6357
+        }
+      },
+      {
+        "period": "2026-04-13",
+        "volume": 20,
+        "overall_sentiment": 0.4693,
+        "by_speaker": {
+          "Alex": 0.6176,
+          "Sam": 0.3375
+        }
+      },
+      {
+        "period": "2026-04-20",
+        "volume": 32,
+        "overall_sentiment": 0.6025,
+        "by_speaker": {
+          "Alex": 0.6838,
+          "Sam": 0.5155
+        }
+      },
+      {
+        "period": "2026-04-27",
+        "volume": 6,
+        "overall_sentiment": 0.6177,
+        "by_speaker": {
+          "Alex": 0.5336,
+          "Sam": 0.6738
+        }
+      }
+    ]
+  },
+  "model_comparison": {
+    "n_turns": 313,
+    "label_agreement_pct": 68.1,
+    "pearson_r": 0.6481,
+    "disagreement_count": 100,
+    "emoji_disagreement_count": 9,
+    "confusion_matrix": {
+      "negative": {
+        "negative": 30,
+        "neutral": 14,
+        "positive": 6
+      },
+      "neutral": {
+        "negative": 6,
+        "neutral": 49,
+        "positive": 32
+      },
+      "positive": {
+        "negative": 12,
+        "neutral": 30,
+        "positive": 134
+      }
+    }
+  },
+  "overall_emotions": {
+    "approval": 0.1409,
+    "admiration": 0.1236,
+    "curiosity": 0.0652,
+    "amusement": 0.0606,
+    "joy": 0.0535,
+    "excitement": 0.0425,
+    "gratitude": 0.0399,
+    "annoyance": 0.0309,
+    "love": 0.027,
+    "confusion": 0.0257
+  }
+}

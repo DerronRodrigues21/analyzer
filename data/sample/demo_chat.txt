@@ -1,0 +1,449 @@
+Chat: Sam
+Folder: demo_chat
+Source files: demo_chat.txt
+Messages: 375
+Date range: Jan 05, 2026 9:10 am -> Apr 28, 2026 8:24 pm
+================================================================================
+
+[Jan 05, 2026 9:10 am] Alex: yo good morning! finally sketched out the weekend project idea
+[Jan 05, 2026 9:10 am] Alex: thinking a tiny local analytics CLI for plain-text logs
+[Jan 05, 2026 9:11 am] Alex: zero cloud APIs, runs fast offline
+[Jan 05, 2026 9:14 am] Sam: Wait I love that idea 🔥
+  [Reactions: ❤️Alex (Jan 05, 2026 9:15 am)]
+[Jan 05, 2026 9:15 am] Sam: are we building it in Python?
+[Jan 05, 2026 9:16 am] Alex: yep! pandas + matplotlib + maybe a transformer model later
+[Jan 05, 2026 9:19 am] Sam: nice, I can help design the parser and test fixtures
+[Jan 05, 2026 9:20 am] Alex: awesome, let's brainstorm properly tonight after work
+  [Reactions: 🙌Sam]
+[Jan 07, 2026 8:15 pm] Sam: just got home, grabbing tea then jumping on the repo
+[Jan 07, 2026 8:18 pm] Alex: sweet! check out this reference article on noisy text scoring
+[Jan 07, 2026 8:18 pm] Alex: Alex sent an attachment.
+  Link: https://example.com/posts/informal-nlp-notes
+  Creator: @nlp_notebook
+  Caption: Why short bursts and slang break sentence-level lexicons
+    and how turn merging helps.
+  [Reactions: ❤️Sam (Jan 07, 2026 8:20 pm)]
+[Jan 07, 2026 8:22 pm] Sam: oh that totally explains why naive scoring hates sarcasm lmao
+[Jan 07, 2026 8:23 pm] Sam: like when someone says 'this build is killing me 💀' in a good way
+[Jan 07, 2026 8:26 pm] Alex: exactly!! that's going straight into our README examples
+[Jan 07, 2026 8:30 pm] Sam: also are we still on for the ridge trail Saturday?
+[Jan 07, 2026 8:33 pm] Alex: 100% yes, forecast looks crisp and sunny ☀️
+[Jan 07, 2026 8:35 pm] Sam: perfect, I'll pack extra coffee
+[Jan 08, 2026 7:45 am] Alex: early coffee run before the standup
+[Jan 08, 2026 7:46 am] Alex: tried the new oat latte place on 4th
+[Jan 08, 2026 7:57 am] Sam: worth the detour or nah?
+[Jan 08, 2026 7:59 am] Alex: honestly 9/10, way better than the corner shop
+[Jan 08, 2026 8:00 am] Sam: adding it to my Friday list immediately 🙌
+[Jan 08, 2026 8:02 am] Alex: bring the notebook too, I had two ideas for chart colors
+[Jan 08, 2026 8:07 am] Sam: will do!
+[Jan 10, 2026 3:40 pm] Alex: [Photo: photos/trail_01.jpg]
+  [Reactions: ❤️Sam (Jan 10, 2026 3:45 pm)]
+[Jan 10, 2026 3:41 pm] Alex: that view from the north loop was unreal today
+[Jan 10, 2026 3:45 pm] Sam: still can't believe we beat the fog by like ten minutes
+[Jan 10, 2026 3:46 pm] Sam: [Photo: photos/ridge_02.jpg]
+[Jan 10, 2026 3:48 pm] Alex: my legs are totally destroyed though 😭
+[Jan 10, 2026 3:49 pm] Sam: worth it! best Saturday in months
+[Jan 10, 2026 3:54 pm] Alex: grabbing ramen tonight?
+[Jan 10, 2026 3:55 pm] Sam: say less, meet you at 7?
+  [Reactions: 🔥Alex]
+[Jan 11, 2026 11:20 pm] Sam: random late-night thought: should we also detect session initiators?
+[Jan 11, 2026 11:22 pm] Alex: oh 100% yes! first message after a 3+ hour silence gap
+[Jan 11, 2026 11:23 pm] Alex: super simple rule and super insightful metric
+[Jan 11, 2026 11:26 pm] Sam: agreed, love how interpretable that is
+[Jan 11, 2026 11:28 pm] Sam: also keeps the README grounded in real engineering tradeoffs
+[Jan 11, 2026 11:31 pm] Alex: yeah way better than throwing random black-box charts at it
+  [Reactions: ❤️Sam]
+[Jan 11, 2026 11:33 pm] Sam: alright actually sleeping now lol goodnight
+[Jan 11, 2026 11:34 pm] Alex: night!
+[Jan 13, 2026 11:20 am] Sam: pushed the first draft of the tokenizer helper
+[Jan 13, 2026 11:20 am] Sam: kept it super minimal for now
+[Jan 13, 2026 11:26 am] Alex: just pulled it, looks super clean! 🙏
+[Jan 13, 2026 11:28 am] Alex: one tiny edge case:
+  multiline messages keep leading spaces
+  so we should strip only the indent prefix
+[Jan 13, 2026 11:32 am] Sam: good catch, I'll add a unit test for that tonight
+[Jan 13, 2026 11:34 am] Alex: Liked a message
+[Jan 13, 2026 11:36 am] Sam: also the parser benchmark ran in 0.4s for 10k lines 🎉
+[Jan 13, 2026 11:39 am] Alex: oh that's blazing fast, love it
+[Jan 15, 2026 12:35 pm] Sam: quick lunch break question — what license should we use?
+[Jan 15, 2026 12:39 pm] Alex: MIT is always clean and painless for portfolio repos
+[Jan 15, 2026 12:40 pm] Sam: perfect, keeping it simple
+[Jan 15, 2026 12:42 pm] Alex: how's the parser handling Unicode emojis?
+[Jan 15, 2026 12:44 pm] Sam: flawlessly so far, utf-8 everywhere
+[Jan 15, 2026 12:45 pm] Sam: just make sure multi-codepoint emojis count cleanly with the emoji package
+[Jan 15, 2026 12:49 pm] Alex: good tip! definitely not counting raw characters by hand
+[Jan 17, 2026 7:05 pm] Alex: Alex sent an attachment.
+  Link: https://example.com/clips/dog-keyboard
+  Creator: @tiny_dev_clips
+  Caption: When the golden retriever opens your terminal
+  [Reactions: 😂Sam (Jan 17, 2026 7:12 pm)]
+[Jan 17, 2026 7:12 pm] Sam: bro I actually cried laughing at this 💀😭
+[Jan 17, 2026 7:13 pm] Sam: me trying to explain git rebase to past me
+[Jan 17, 2026 7:16 pm] Alex: lmao literally my entire Friday afternoon
+[Jan 17, 2026 7:19 pm] Sam: did you get the branch cleaned up?
+[Jan 17, 2026 7:21 pm] Alex: yeah finally! feeling pretty stoked about the repo layout now
+[Jan 19, 2026 10:10 am] Alex: Monday morning energy is surprisingly high today
+[Jan 19, 2026 10:11 am] Alex: playlist is hitting just right
+[Jan 19, 2026 10:35 am] Sam: send the playlist link!! I need focus music today
+[Jan 19, 2026 10:37 am] Alex: Alex sent an attachment.
+  Link: https://example.com/playlists/deep-focus
+  Creator: @lo_fi_builder
+  Caption: Instrumental synth and rain beats for coding
+[Jan 19, 2026 10:41 am] Sam: instant save, thank you 🔥
+  [Reactions: ❤️Alex (Jan 19, 2026 10:42 am)]
+[Jan 19, 2026 10:43 am] Alex: anytime! crush it today
+[Jan 21, 2026 1:30 pm] Sam: grabbing lunch, quick question on the schema
+[Jan 21, 2026 1:32 pm] Alex: shoot!
+[Jan 21, 2026 1:34 pm] Sam: should reactions live as a list or a pre-counted int?
+[Jan 21, 2026 1:36 pm] Alex: both! store the list for scrubbing names + reaction_count for fast charts
+[Jan 21, 2026 1:39 pm] Sam: smart, makes anonymizing way safer
+[Jan 21, 2026 1:40 pm] Sam: going to double-check no real names ever leak into logs
+[Jan 21, 2026 1:44 pm] Alex: appreciate you being thorough with that ❤️
+[Jan 22, 2026 5:50 pm] Sam: just got wrecked by a typo in a regex for 40 minutes 😭
+[Jan 22, 2026 5:51 pm] Sam: missing one escaped bracket lmao
+[Jan 22, 2026 5:54 pm] Alex: classic regex tax 💀 we've all paid it
+[Jan 22, 2026 5:56 pm] Sam: my favorite kind of bug is the one-character kind
+[Jan 22, 2026 5:58 pm] Alex: at least it's fixed! treating yourself to good dinner?
+[Jan 22, 2026 6:01 pm] Sam: yep, spicy noodles incoming
+[Jan 24, 2026 10:10 pm] Alex: late night coding session hitting nicely
+[Jan 24, 2026 10:10 pm] Alex: got the session splitter working on first try!!
+[Jan 24, 2026 10:15 pm] Sam: no way!! proud of you 🎉
+  [Reactions: ❤️Alex]
+[Jan 24, 2026 10:17 pm] Alex: [Video: videos/demo_01.mp4]
+[Jan 24, 2026 10:19 pm] Sam: that looks so crisp already
+[Jan 24, 2026 10:21 pm] Alex: okay brain is fried now, calling it a night
+[Jan 24, 2026 10:23 pm] Sam: get some sleep! we'll review the plots tomorrow
+[Jan 26, 2026 2:20 pm] Alex: Alex sent an attachment.
+  Link: https://example.com/posts/turn-merging-eval
+  Creator: @data_notes
+  Caption: How 2-minute turn windows reduce label noise in chat logs
+[Jan 26, 2026 2:55 pm] Sam: oh nice, glad someone else validated the exact same heuristic!
+[Jan 26, 2026 2:57 pm] Alex: right? makes our 2-min default feel well justified
+[Jan 26, 2026 2:58 pm] Sam: I'm excited to compare turn-level vs message-level variance later
+[Jan 26, 2026 3:00 pm] Alex: same, that's such a clean ablation idea
+[Jan 28, 2026 8:45 am] Sam: morning! quick check-in before standup
+[Jan 28, 2026 8:50 am] Alex: morning! slept like a rock haha
+[Jan 28, 2026 8:52 am] Sam: did the sample data generator run cleanly?
+[Jan 28, 2026 8:54 am] Alex: yep, super realistic timestamps too
+[Jan 28, 2026 8:56 am] Sam: awesome, exciting to see real charts on Friday
+[Jan 30, 2026 9:40 pm] Sam: happy end of January! crazy how fast this month flew by
+[Jan 30, 2026 9:43 pm] Alex: seriously! feels like we just started sketching the CLI
+[Jan 30, 2026 9:44 pm] Alex: and now half the architecture is already planned out
+[Jan 30, 2026 9:47 pm] Sam: super fun collaborating on this with you
+  [Reactions: ❤️Alex (Jan 30, 2026 9:49 pm)]
+[Jan 30, 2026 9:49 pm] Alex: likewise! weekend hike rematch next month?
+[Jan 30, 2026 9:51 pm] Sam: absolutely yes!
+[Feb 01, 2026 11:15 am] Alex: Sunday reset: laundry done, fridge stocked, code ready
+[Feb 01, 2026 11:33 am] Sam: look at you having your life together
+[Feb 01, 2026 11:35 am] Alex: don't look at my downloads folder though lmao
+[Feb 01, 2026 11:37 am] Sam: nobody needs to see the 47 unnamed screenshots
+[Feb 01, 2026 11:39 am] Alex: feeling personally attacked rn 💀
+[Feb 01, 2026 11:41 am] Sam: we all live the same life
+[Feb 02, 2026 9:05 pm] Alex: okay hit a really annoying bug today
+[Feb 02, 2026 9:06 pm] Alex: the heatmap timestamps are shifting by 5 hours in one parser branch
+[Feb 02, 2026 9:11 pm] Sam: ugh timezone bugs are the absolute worst 😩
+[Feb 02, 2026 9:13 pm] Alex: spent two hours staring at it and I'm exhausted
+[Feb 02, 2026 9:14 pm] Sam: want me to hop on and take a fresh look?
+[Feb 02, 2026 9:17 pm] Alex: maybe tomorrow, I'm too annoyed to think straight right now
+[Feb 02, 2026 9:19 pm] Sam: fair enough, step away from the laptop and eat something good
+  [Reactions: ❤️Alex]
+[Feb 02, 2026 9:21 pm] Alex: yeah thanks, I needed to hear that
+[Feb 04, 2026 6:20 pm] Sam: found the timezone issue I think
+[Feb 04, 2026 6:21 pm] Sam: naive datetimes were mixing with UTC strings in the CSV test
+[Feb 04, 2026 6:27 pm] Alex: wait seriously? that's SO dumb why didn't I catch that 😭
+[Feb 04, 2026 6:29 pm] Sam: don't sweat it, the pandas error message was totally unhelpful
+[Feb 04, 2026 6:31 pm] Alex: still frustrated I wasted all of Monday on it though
+[Feb 04, 2026 6:33 pm] Sam: we've all been there. I just pushed a clean fix + test case
+[Feb 04, 2026 6:36 pm] Alex: thank you!! honestly saved my whole week
+  [Reactions: 🙌Sam]
+[Feb 06, 2026 4:05 pm] Sam: ugh the CI linter complained about unused imports in 3 files
+[Feb 06, 2026 4:08 pm] Alex: easy cleanup at least, way better than logic bugs
+[Feb 06, 2026 4:10 pm] Sam: true, just tired of tiny paper cuts this week
+[Feb 06, 2026 4:13 pm] Alex: Friday afternoon brain is real, wrap up early if you can
+[Feb 06, 2026 4:15 pm] Sam: definitely signing off at 5 today
+[Feb 06, 2026 4:17 pm] Alex: good call, enjoy the quiet evening!
+[Feb 08, 2026 2:15 pm] Alex: ugh my laptop fan sounds like a jet engine running the transformer test
+[Feb 08, 2026 2:19 pm] Sam: oh no, is it falling back to CPU instead of MPS?
+[Feb 08, 2026 2:21 pm] Alex: yep, batch size was too huge and it threw a memory error
+[Feb 08, 2026 2:22 pm] Alex: also the test suite takes forever and my coffee is cold
+[Feb 08, 2026 2:26 pm] Sam: rough Sunday 😭 try batch_size=16 or 32?
+[Feb 08, 2026 2:29 pm] Alex: gonna try 32 after I take a walk, brain feels stuck
+[Feb 08, 2026 2:31 pm] Sam: walks always fix half my bugs ngl
+[Feb 08, 2026 2:33 pm] Alex: [Unavailable / Empty message]
+[Feb 10, 2026 9:30 am] Alex: snowed lightly overnight and the bus was 25 minutes late 😤
+[Feb 10, 2026 9:36 am] Sam: noooo freezing wait too?
+[Feb 10, 2026 9:38 am] Alex: yep, toes completely numb
+[Feb 10, 2026 9:40 am] Sam: worst start to a Tuesday, grab something hot asap
+[Feb 10, 2026 9:43 am] Alex: holding a massive tea right now, slowly defrosting
+[Feb 10, 2026 9:45 am] Sam: sending warmth from my heater
+  [Reactions: 😂Alex]
+[Feb 11, 2026 11:00 pm] Sam: hey sorry for the late ping, work was brutal all day
+[Feb 11, 2026 11:02 pm] Alex: no worries at all, rough day?
+[Feb 11, 2026 11:05 pm] Sam: yeah production alert at 4pm, everything kept breaking one after another
+[Feb 11, 2026 11:06 pm] Sam: just completely drained right now
+[Feb 11, 2026 11:08 pm] Alex: ugh I'm sorry, that kind of day wipes you out
+[Feb 11, 2026 11:10 pm] Alex: zero pressure on the side project this week okay?
+  [Reactions: ❤️Sam (Feb 11, 2026 11:12 pm)]
+[Feb 11, 2026 11:12 pm] Sam: thanks, really appreciate that. gonna crash early tonight
+[Feb 11, 2026 11:14 pm] Alex: goodnight, hope tomorrow is way calmer
+[Feb 14, 2026 4:40 pm] Alex: random check-in — feeling any better after this week?
+[Feb 14, 2026 4:52 pm] Sam: much better! slept ten hours and ignored Slack all morning
+[Feb 14, 2026 4:54 pm] Alex: love that for you
+[Feb 14, 2026 4:55 pm] Sam: actually excited to try the emotion model again this weekend
+[Feb 14, 2026 4:58 pm] Alex: nice! I dropped batch_size to 32 and MPS works smoothly now
+[Feb 14, 2026 5:00 pm] Sam: oh thank goodness, finally some good news
+[Feb 16, 2026 1:45 pm] Sam: quick check — did the anonymized CSV scrub reactions properly?
+[Feb 16, 2026 1:46 pm] Sam: worried about edge cases where one name is a substring of another
+[Feb 16, 2026 1:50 pm] Alex: yeah we sort names longest-first before replacing!
+[Feb 16, 2026 1:52 pm] Sam: oh genius, that avoids partial collisions completely
+[Feb 16, 2026 1:54 pm] Alex: and there's a dedicated unit test asserting zero leaks
+[Feb 16, 2026 1:57 pm] Sam: love that, feeling way more confident now
+[Feb 18, 2026 7:50 pm] Sam: wait the VADER baseline thinks 'this debugging is killing me lmao 💀' is super negative
+[Feb 18, 2026 7:52 pm] Alex: hahaha classic lexicon failure!
+[Feb 18, 2026 7:53 pm] Alex: whereas RoBERTa should catch the playful tone way better
+[Feb 18, 2026 7:56 pm] Sam: yeah the disagreement count between the two models is actually super interesting
+[Feb 18, 2026 7:58 pm] Sam: also my WiFi just died right in the middle of the download 😤
+[Feb 18, 2026 8:00 pm] Alex: classic February tech luck lmao
+[Feb 18, 2026 8:01 pm] Alex: [Audio: audio/note_01.mp4]
+[Feb 18, 2026 8:04 pm] Sam: hahaha alright restarting the router and trying again
+[Feb 20, 2026 10:30 pm] Alex: ugh tried downloading a huge model on shaky WiFi and it timed out at 94%
+[Feb 20, 2026 10:32 pm] Sam: NOOO 94% is actually cruel 😭
+[Feb 20, 2026 10:33 pm] Alex: I almost closed the laptop right there
+[Feb 20, 2026 10:35 pm] Sam: hugely painful, at least HF cache usually resumes?
+[Feb 20, 2026 10:38 pm] Alex: it did! resumed right where it stopped thankfully
+[Feb 20, 2026 10:40 pm] Sam: okay small win for the night 🙌
+[Feb 22, 2026 10:30 am] Alex: burned out on tweaking chart margins ngl
+[Feb 22, 2026 10:34 am] Sam: I actually hate matplotlib spacing sometimes, labels overlap constantly
+[Feb 22, 2026 10:36 am] Alex: tight_layout fixed half of it and broke the other half
+[Feb 22, 2026 10:38 am] Sam: send me the screenshot, let's fix it in 5 minutes
+[Feb 22, 2026 10:39 am] Alex: [Photo: photos/chart_overlap.jpg]
+[Feb 22, 2026 10:42 am] Sam: oh just shrink font_scale to 0.95 and rotate the x-axis dates
+[Feb 22, 2026 10:45 am] Alex: wait that actually looks super clean now! thank you
+[Feb 22, 2026 10:47 am] Sam: Liked a message
+[Feb 24, 2026 8:15 am] Sam: morning! heading to the dentist so replying slow today
+[Feb 24, 2026 8:18 am] Alex: good luck, hope it's super quick and painless!
+[Feb 24, 2026 9:23 am] Sam: survived! zero cavities, celebrating with iced coffee
+[Feb 24, 2026 9:25 am] Alex: huge win!! dentist fear defeated
+  [Reactions: 😂Sam]
+[Feb 24, 2026 9:27 am] Sam: best news I've had all February honestly
+[Feb 26, 2026 8:45 pm] Sam: I'm honestly annoyed how long the docs took to write
+[Feb 26, 2026 8:47 pm] Alex: yeah writing clear docs is weirdly harder than the code
+[Feb 26, 2026 8:50 pm] Sam: feels like we're so close though, just need one more polish pass
+[Feb 26, 2026 8:52 pm] Alex: agreed! March is launch month 💪
+[Feb 26, 2026 8:54 pm] Sam: definitely ready to get out of bug-fix mode
+[Mar 02, 2026 9:25 am] Alex: BIG NEWS — all unit tests are green on first run!! 🎉
+  [Reactions: 🔥Sam (Mar 02, 2026 9:30 am)]
+[Mar 02, 2026 9:26 am] Alex: zero warnings, zero name leaks in anonymizer tests
+[Mar 02, 2026 9:30 am] Sam: YESSSS finally!! we crushed that bug backlog
+[Mar 02, 2026 9:31 am] Sam: how fast was the full transformer run?
+[Mar 02, 2026 9:33 am] Alex: under 20 seconds on MPS!
+[Mar 02, 2026 9:35 am] Sam: unreal, that's so smooth
+[Mar 04, 2026 12:00 pm] Sam: sun is finally out past 6pm again, mood immediately +50%
+[Mar 04, 2026 12:02 pm] Alex: spring daylight saves lives fr
+[Mar 04, 2026 12:04 pm] Sam: literally makes after-work walks possible again
+[Mar 04, 2026 12:06 pm] Alex: did you test the new boxplot cap at the 95th percentile?
+[Mar 04, 2026 12:08 pm] Sam: yes! outliers stopped squashing the entire latency chart
+[Mar 04, 2026 12:10 pm] Alex: massive readability upgrade
+[Mar 05, 2026 6:10 pm] Sam: Sam sent an attachment.
+  Link: https://example.com/posts/dataviz-palettes
+  Creator: @color_craft
+  Caption: Accessible diverging colormaps for sentiment dashboards
+  [Reactions: ❤️Alex]
+[Mar 05, 2026 6:14 pm] Alex: oh RdBu centered at 0 looks SO much sharper than red-green
+[Mar 05, 2026 6:16 pm] Sam: right? way easier to read for heatmaps too
+[Mar 05, 2026 6:18 pm] Alex: also updated the README with real architecture notes
+[Mar 05, 2026 6:20 pm] Sam: cannot wait to see the finished sample charts
+[Mar 07, 2026 3:20 pm] Alex: Saturday afternoon coding with the window open
+[Mar 07, 2026 3:20 pm] Alex: got the confusion matrix heatmap looking super crisp
+[Mar 07, 2026 3:31 pm] Sam: send it!!
+[Mar 07, 2026 3:32 pm] Alex: [Photo: photos/cm_preview.jpg]
+  [Reactions: 🔥Sam (Mar 07, 2026 3:35 pm)]
+[Mar 07, 2026 3:35 pm] Sam: oh wow the Blues colormap with integer annotations is clean
+[Mar 07, 2026 3:37 pm] Alex: right? makes spotting VADER disagreements instant
+[Mar 09, 2026 9:15 pm] Alex: just ran the full pipeline end-to-end and the output looks insane
+[Mar 09, 2026 9:15 pm] Alex: [Photo: photos/timeline_preview.jpg]
+  [Reactions: ❤️Sam (Mar 09, 2026 9:18 pm)]
+[Mar 09, 2026 9:18 pm] Sam: WAIT THAT LOOKS SO PROFESSIONAL 🔥
+[Mar 09, 2026 9:19 pm] Sam: you can literally see our February debugging slump in the graph lmao
+[Mar 09, 2026 9:21 pm] Alex: hahaha it's weirdly accurate, the emotion bars are awesome too
+[Mar 09, 2026 9:24 pm] Sam: I'm so proud of how this turned out
+[Mar 09, 2026 9:25 pm] Alex: same! honestly so glad we built it together
+  [Reactions: ❤️Sam]
+[Mar 09, 2026 9:29 pm] Sam: celebratory tacos this weekend?
+[Mar 09, 2026 9:30 pm] Alex: 100% yes!!
+[Mar 12, 2026 8:40 pm] Sam: just realized our README barely mentions Apple Silicon MPS speedup
+[Mar 12, 2026 8:43 pm] Alex: good catch! I'll add a hardware note + CPU fallback explanation
+[Mar 12, 2026 8:45 pm] Sam: super helpful for anyone cloning on a MacBook
+[Mar 12, 2026 8:47 pm] Alex: also documenting --fast mode for instant offline smoke tests
+[Mar 12, 2026 8:49 pm] Sam: love it, super thoughtful DX
+[Mar 14, 2026 1:05 pm] Sam: just got to the taco spot, grabbed us a booth by the window
+[Mar 14, 2026 1:07 pm] Alex: 5 mins away! starving
+[Mar 14, 2026 1:23 pm] Alex: okay those mango salsa tacos were top 5 ever
+[Mar 14, 2026 1:25 pm] Sam: agreed!! definitely coming back there
+[Mar 14, 2026 1:26 pm] Sam: thanks for taking a break from screens today, needed that
+[Mar 14, 2026 1:28 pm] Alex: same here, best afternoon in weeks 😊
+[Mar 16, 2026 9:05 am] Alex: morning! ready for the big Wednesday release?
+[Mar 16, 2026 9:09 am] Sam: so ready! running one final pass over the sample outputs
+[Mar 16, 2026 9:11 am] Alex: thanks for double-checking every PNG
+[Mar 16, 2026 9:12 am] Sam: zero overlaps, legends all readable, numbers match metrics.json
+[Mar 16, 2026 9:14 am] Alex: dream team energy right here 🔥
+  [Reactions: ❤️Sam]
+[Mar 18, 2026 5:30 pm] Alex: shipped v0.1.0 of the repo today!! 🚀
+  [Reactions: 🎉Sam (Mar 18, 2026 5:35 pm)]
+[Mar 18, 2026 5:31 pm] Alex: double-checked git status three times — spotless!
+[Mar 18, 2026 5:35 pm] Sam: congrats!! love seeing everything packaged so cleanly
+[Mar 18, 2026 5:37 pm] Sam: the Streamlit dashboard tab layout is genuinely fun to click through
+[Mar 18, 2026 5:39 pm] Alex: thank you for the huge help testing and reviewing everything
+[Mar 18, 2026 5:41 pm] Sam: anytime! genuinely my favorite side project this year
+  [Reactions: ❤️Alex]
+[Mar 20, 2026 6:45 pm] Sam: Sam sent an attachment.
+  Link: https://example.com/posts/local-first-ml
+  Creator: @privacy_eng
+  Caption: Why running small transformers locally beats cloud APIs for personal data
+[Mar 20, 2026 6:54 pm] Alex: literally our entire project thesis in one article!
+[Mar 20, 2026 6:56 pm] Sam: feeling very validated right now haha
+[Mar 20, 2026 6:58 pm] Alex: privacy-first tooling is honestly so underrated
+[Mar 20, 2026 7:00 pm] Sam: 100% agree
+[Mar 22, 2026 11:45 am] Sam: someone at work asked what NLP libraries I've been using lately
+[Mar 22, 2026 11:48 am] Alex: oh nice! did you show them the demo charts?
+[Mar 22, 2026 11:50 am] Sam: yep, they were super impressed by the VADER vs RoBERTa comparison
+[Mar 22, 2026 11:52 am] Alex: that's awesome!! feels great when people actually find it cool
+[Mar 22, 2026 11:54 am] Sam: totally! great call keeping the demo data completely neutral
+[Mar 22, 2026 11:56 am] Alex: clean cover, clean portfolio piece 😎
+[Mar 24, 2026 11:10 pm] Alex: caught myself admiring the emotional mirroring scatter plot
+[Mar 24, 2026 11:12 pm] Sam: it's genuinely one of the coolest charts in the repo
+[Mar 24, 2026 11:14 pm] Alex: wild how clearly session tone tracks together
+[Mar 24, 2026 11:16 pm] Sam: makes total sense when two people react to the same highs and lows
+[Mar 24, 2026 11:18 pm] Alex: okay definitely bedtime now, goodnight!
+[Mar 24, 2026 11:19 pm] Sam: night! talk tomorrow
+[Mar 26, 2026 8:00 pm] Alex: Alex sent an attachment.
+  Link: https://example.com/posts/spring-hikes
+  Creator: @trail_guide_hq
+  Caption: Five easy sunrise loops once the snow clears
+[Mar 26, 2026 8:06 pm] Sam: oh the lake overlook loop looks gorgeous!!
+[Mar 26, 2026 8:07 pm] Sam: let's totally plan that for April
+[Mar 26, 2026 8:09 pm] Alex: down! I'll bring my camera this time
+[Mar 26, 2026 8:11 pm] Sam: yes! need new non-laptop photos lol
+[Mar 28, 2026 2:10 pm] Sam: found a tiny bug in an edge case with empty CSVs
+[Mar 28, 2026 2:12 pm] Alex: oh nice catch! did it raise or return empty?
+[Mar 28, 2026 2:14 pm] Sam: returned empty cleanly, just wanted a guard on the boxplot
+[Mar 28, 2026 2:16 pm] Alex: patched mentally already haha, let's keep that in mind for v0.2
+[Mar 28, 2026 2:18 pm] Sam: sound plan!
+[Mar 30, 2026 3:10 pm] Sam: just checked the emotion summary on our synthetic script
+[Mar 30, 2026 3:14 pm] Alex: what came out on top?
+[Mar 30, 2026 3:15 pm] Sam: curiosity, amusement, admiration, and optimism — super fun mix
+[Mar 30, 2026 3:17 pm] Alex: makes total sense! way richer than plain positive/negative
+[Mar 30, 2026 3:19 pm] Sam: definitely glad we went with the 28-class model
+[Apr 01, 2026 10:25 am] Alex: almost fell for three April Fools tech blog posts this morning
+[Apr 01, 2026 10:28 am] Sam: lmao which one got you?
+[Apr 01, 2026 10:30 am] Alex: a fake 'Python removes indentation' announcement 😭
+[Apr 01, 2026 10:31 am] Sam: STOP that would actually break the entire internet 💀
+[Apr 01, 2026 10:33 am] Alex: for two whole seconds I was ready to switch careers
+[Apr 01, 2026 10:35 am] Sam: hahaha happy April Fools!
+[Apr 03, 2026 7:20 pm] Alex: happy Friday! any fun weekend plans?
+[Apr 03, 2026 7:25 pm] Sam: mostly baking sourdough and catching up on reading
+[Apr 03, 2026 7:26 pm] Sam: you?
+[Apr 03, 2026 7:28 pm] Alex: cleaning up my desk and watching the F1 qualifying replay
+[Apr 03, 2026 7:30 pm] Sam: oh nice, classic cozy weekend
+[Apr 03, 2026 7:32 pm] Alex: send a photo if the loaf turns out good!
+[Apr 03, 2026 7:33 pm] Sam: deal 🍞
+  [Reactions: ❤️Alex]
+[Apr 06, 2026 12:15 pm] Sam: [Photo: photos/sourdough_01.jpg]
+  [Reactions: 🔥Alex (Apr 06, 2026 12:22 pm)]
+[Apr 06, 2026 12:16 pm] Sam: crust actually blistered properly this time!!
+[Apr 06, 2026 12:22 pm] Alex: WHOA that looks straight out of a bakery
+[Apr 06, 2026 12:23 pm] Alex: save me a slice please 😭
+[Apr 06, 2026 12:25 pm] Sam: haha already cut you half the loaf
+[Apr 06, 2026 12:27 pm] Alex: you're the best, dropping by after work?
+[Apr 06, 2026 12:28 pm] Sam: sounds great, see you around 6!
+[Apr 08, 2026 5:15 pm] Sam: still thinking about how good that sourdough turned out
+[Apr 08, 2026 5:18 pm] Alex: it's already gone over here, zero crumbs left
+[Apr 08, 2026 5:20 pm] Sam: biggest compliment a baker can get 🙌
+[Apr 08, 2026 5:22 pm] Alex: next time I'm bringing homemade garlic butter to trade
+[Apr 08, 2026 5:24 pm] Sam: now THAT is a deal
+  [Reactions: ❤️Alex]
+[Apr 10, 2026 10:05 pm] Alex: Alex sent an attachment.
+  Link: https://example.com/reels/cat-coding
+  Creator: @meow_commits
+  Caption: Pushing straight to main at 2am with zero tests
+  [Reactions: 😂Sam (Apr 10, 2026 10:15 pm)]
+[Apr 10, 2026 10:15 pm] Sam: I just woke up the dog laughing at that 😭💀
+[Apr 10, 2026 10:16 pm] Sam: never again after our February timezone disaster
+[Apr 10, 2026 10:18 pm] Alex: lmao never forget the 5-hour offset incident
+[Apr 10, 2026 10:20 pm] Sam: good times though, glad we laughed through it
+[Apr 12, 2026 1:30 pm] Alex: lazy Sunday reading on the balcony
+[Apr 12, 2026 1:45 pm] Sam: living the dream honestly
+[Apr 12, 2026 1:47 pm] Alex: any podcast recs for next week's commute?
+[Apr 12, 2026 1:49 pm] Sam: Sam sent an attachment.
+  Link: https://example.com/podcasts/systems-talk
+  Creator: @systems_fm
+  Caption: Episode 42 — Building fast CLI tools people actually enjoy using
+[Apr 12, 2026 1:52 pm] Alex: queued up for Monday morning, thank you!
+[Apr 14, 2026 8:50 am] Sam: morning! thinking about doing a small v0.2 update next month
+[Apr 14, 2026 8:54 am] Alex: ooh what features are you thinking?
+[Apr 14, 2026 8:56 am] Sam: maybe rolling topic keywords per session + optional Slack JSON parser
+[Apr 14, 2026 8:58 am] Alex: oh Slack JSON would make it even more versatile for portfolios
+[Apr 14, 2026 9:00 am] Sam: right? keeping everything modular paid off big time
+[Apr 14, 2026 9:02 am] Alex: let's sketch it out next week over coffee
+[Apr 14, 2026 9:03 am] Sam: Liked a message
+[Apr 16, 2026 9:00 pm] Sam: tried out a quick dark-mode theme idea for Streamlit today
+[Apr 16, 2026 9:04 pm] Alex: oh nice, how did the heatmaps look on dark background?
+[Apr 16, 2026 9:06 pm] Sam: surprisingly sharp! light mode PNGs are still cleaner for GitHub though
+[Apr 16, 2026 9:08 pm] Alex: agreed, white-background PNGs render cleanly in both GitHub themes
+[Apr 16, 2026 9:10 pm] Sam: good point, keeping facecolor='white' on exports
+[Apr 18, 2026 4:00 pm] Alex: weather today is genuinely 10/10
+[Apr 18, 2026 4:01 pm] Alex: just got back from the lake overlook trail!
+[Apr 18, 2026 4:04 pm] Sam: jealous! how busy was the trailhead?
+[Apr 18, 2026 4:06 pm] Alex: surprisingly quiet, saw two hawks and zero crowds
+[Apr 18, 2026 4:07 pm] Alex: [Photo: photos/lake_03.jpg]
+  [Reactions: ❤️Sam]
+[Apr 18, 2026 4:10 pm] Sam: wow the water looks like glass in that photo
+[Apr 18, 2026 4:12 pm] Alex: definitely going back next Saturday if you're free!
+[Apr 18, 2026 4:14 pm] Sam: count me in, I'll set an early alarm
+[Apr 20, 2026 11:40 am] Alex: Alex sent an attachment.
+  Link: https://example.com/posts/spring-coffee
+  Creator: @brew_club
+  Caption: Cold brew ratios for warmer afternoons
+[Apr 20, 2026 12:04 pm] Sam: oh yes cold brew season is officially open
+[Apr 20, 2026 12:06 pm] Alex: 1:5 concentrate diluted with oat milk is undefeated
+[Apr 20, 2026 12:08 pm] Sam: making a batch tonight for sure 🔥
+[Apr 20, 2026 12:10 pm] Alex: report back tomorrow!
+[Apr 21, 2026 7:40 pm] Sam: quick favor — could you double-check my Python 3.14 notes for the README?
+[Apr 21, 2026 7:43 pm] Alex: sure thing, paste them here!
+[Apr 21, 2026 7:45 pm] Sam: Note for setup:
+  python3 -m venv .venv
+  pip install -e ".[dev,dashboard]"
+  pytest
+[Apr 21, 2026 7:48 pm] Alex: clean and super easy to follow!
+[Apr 21, 2026 7:50 pm] Alex: might also mention Apple Silicon MPS auto-detection
+[Apr 21, 2026 7:52 pm] Sam: good idea, adding that bullet right now
+[Apr 22, 2026 6:20 pm] Sam: happy Earth Day! planted two herbs on the windowsill
+[Apr 22, 2026 6:23 pm] Alex: nice!! basil and mint?
+[Apr 22, 2026 6:25 pm] Sam: close — basil and rosemary!
+[Apr 22, 2026 6:27 pm] Alex: rosemary smells unreal, good luck keeping them alive haha
+[Apr 22, 2026 6:29 pm] Sam: rude but fair 😭 I'll send progress pics
+  [Reactions: 😂Alex]
+[Apr 24, 2026 9:30 pm] Alex: finished reading that sci-fi book you lent me
+[Apr 24, 2026 9:30 pm] Alex: that ending completely blew my mind 🤯
+[Apr 24, 2026 9:34 pm] Sam: YES!! I told you the last three chapters were wild
+[Apr 24, 2026 9:36 pm] Alex: didn't see that twist coming at all, 10/10 recommendation
+[Apr 24, 2026 9:38 pm] Sam: want the sequel? I can bring it on Saturday
+[Apr 24, 2026 9:40 pm] Alex: yes please! already hyped for it
+  [Reactions: 🙌Sam]
+[Apr 25, 2026 2:55 pm] Alex: double-checking we're still set for the trail tomorrow morning
+[Apr 25, 2026 2:57 pm] Sam: yep! 9:30am at the trailhead?
+[Apr 25, 2026 2:58 pm] Alex: 9:30 works great, weather looks crystal clear ☀️
+[Apr 25, 2026 3:00 pm] Sam: I'll bring the sequel book too like I promised
+[Apr 25, 2026 3:02 pm] Alex: oh awesome totally forgot, thanks for remembering! ❤️
+[Apr 26, 2026 11:05 am] Sam: grabbed trail mix and extra water, headed to the meetup spot
+[Apr 26, 2026 11:07 am] Alex: right behind you, parking now!
+[Apr 26, 2026 1:10 pm] Alex: that hike was awesome, lunch hit the spot too
+[Apr 26, 2026 1:13 pm] Sam: hands down best Sunday all spring ☀️❤️
+[Apr 26, 2026 1:15 pm] Alex: 100%! already looking forward to the next one
+[Apr 28, 2026 8:15 pm] Sam: just ran one last check on the sample dashboard charts
+[Apr 28, 2026 8:17 pm] Alex: everything look solid?
+[Apr 28, 2026 8:19 pm] Sam: yep, super crisp! ready to wrap up v0.1 and call it a win
+[Apr 28, 2026 8:21 pm] Alex: awesome!! feels really good seeing the whole thing come together
+[Apr 28, 2026 8:22 pm] Alex: here's to clean code, zero cloud leaks, and good trails 🔥
+  [Reactions: ❤️Sam (Apr 28, 2026 8:24 pm)]
+[Apr 28, 2026 8:24 pm] Sam: cheers to that! catch you later this week

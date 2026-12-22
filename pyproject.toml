@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "analyzer"
+version = "0.1.0"
+description = "Local-first NLP pipeline for sentiment, emotion trajectories, and conversational dynamics in timestamped chat logs."
+requires-python = ">=3.10"
+dependencies = [
+    "pandas",
+    "numpy",
+    "torch",
+    "transformers",
+    "vaderSentiment",
+    "matplotlib",
+    "seaborn",
+    "emoji",
+    "tqdm",
+    "scipy",
+]
+
+[project.optional-dependencies]
+dashboard = ["streamlit"]
+dev = ["pytest"]
+
+[project.scripts]
+analyzer = "analyzer.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
