@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import threading
+from typing import Callable
+
 import numpy as np
 import pandas as pd
 import torch
@@ -10,6 +13,10 @@ from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
 
 DEFAULT_SENTIMENT_MODEL = "cardiffnlp/twitter-roberta-base-sentiment-latest"
 DEFAULT_EMOTION_MODEL = "SamLowe/roberta-base-go_emotions"
+
+
+class AnalysisCancelledError(Exception):
+    """Raised when an in-progress scoring job is cancelled by the user."""
 
 
 def select_device() -> str:
@@ -61,8 +68,13 @@ def _run_batched_inference(
     device: str,
     activation: str,
     desc: str,
+    cancel_event: threading.Event | None = None,
+    progress_cb: Callable[[int, int], None] | None = None,
 ) -> tuple[np.ndarray, dict[int, str]]:
     from transformers import AutoModelForSequenceClassification, AutoTokenizer
+
+    if cancel_event is not None and cancel_event.is_set():
+        raise AnalysisCancelledError("Cancelled before loading model.")
 
     tokenizer = AutoTokenizer.from_pretrained(model_name)
     model = AutoModelForSequenceClassification.from_pretrained(model_name)
@@ -71,13 +83,20 @@ def _run_batched_inference(
         model.to(target_device)
         model.eval()
         chunks: list[np.ndarray] = []
+        starts = list(range(0, len(texts), batch_size))
+        total_batches = max(1, len(starts))
         with torch.no_grad():
-            for start in tqdm(
-                range(0, len(texts), batch_size),
-                desc=desc,
-                unit="batch",
-                disable=len(texts) < batch_size * 2,
+            for batch_idx, start in enumerate(
+                tqdm(
+                    starts,
+                    desc=desc,
+                    unit="batch",
+                    disable=len(texts) < batch_size * 2,
+                ),
+                start=1,
             ):
+                if cancel_event is not None and cancel_event.is_set():
+                    raise AnalysisCancelledError(f"Cancelled during {desc}.")
                 batch = texts[start : start + batch_size]
                 encoded = tokenizer(
                     batch,
@@ -93,10 +112,14 @@ def _run_batched_inference(
                 else:
                     probs = torch.sigmoid(logits)
                 chunks.append(probs.detach().cpu().numpy())
+                if progress_cb is not None:
+                    progress_cb(batch_idx, total_batches)
         return np.vstack(chunks) if chunks else np.empty((0, model.config.num_labels))
 
     try:
         scores = _infer(device)
+    except AnalysisCancelledError:
+        raise
     except RuntimeError:
         if device != "cpu":
             scores = _infer("cpu")
@@ -112,6 +135,8 @@ def score_transformer_sentiment(
     model_name: str = DEFAULT_SENTIMENT_MODEL,
     batch_size: int = 32,
     device: str | None = None,
+    cancel_event: threading.Event | None = None,
+    progress_cb: Callable[[int, int], None] | None = None,
 ) -> pd.DataFrame:
     """Run local 3-class transformer sentiment classification."""
     if not texts:
@@ -127,6 +152,8 @@ def score_transformer_sentiment(
         device=target_device,
         activation="softmax",
         desc="RoBERTa sentiment",
+        cancel_event=cancel_event,
+        progress_cb=progress_cb,
     )
     idx_map = _normalize_sentiment_labels(id2label)
     neg = probs[:, idx_map["negative"]]
@@ -153,6 +180,8 @@ def score_emotions(
     model_name: str = DEFAULT_EMOTION_MODEL,
     batch_size: int = 32,
     device: str | None = None,
+    cancel_event: threading.Event | None = None,
+    progress_cb: Callable[[int, int], None] | None = None,
 ) -> tuple[pd.DataFrame, list[str]]:
     """Run local multi-label emotion classification (GoEmotions 28 classes)."""
     if not texts:
@@ -176,6 +205,8 @@ def score_emotions(
         device=target_device,
         activation="sigmoid",
         desc="GoEmotions",
+        cancel_event=cancel_event,
+        progress_cb=progress_cb,
     )
 
     ordered_indices = sorted(id2label.keys())
@@ -212,6 +243,10 @@ def score_turns(
     fast: bool = False,
     batch_size: int = 32,
     device: str | None = None,
+    glossary: dict | None = None,
+    normalize: bool = True,
+    cancel_event: threading.Event | None = None,
+    progress_cb: Callable[[float, str], None] | None = None,
 ) -> tuple[pd.DataFrame, list[str]]:
     """Score merged conversation turns with VADER and optionally local transformers."""
     scored = turns_df.reset_index(drop=True).copy()
@@ -226,22 +261,65 @@ def score_turns(
             scored[col] = pd.Series(dtype=object)
         return scored, []
 
-    texts = scored["text"].fillna("").astype(str).tolist()
-    vader_df = score_vader(texts)
+    if cancel_event is not None and cancel_event.is_set():
+        raise AnalysisCancelledError("Cancelled before scoring.")
+
+    raw_texts = scored["text"].fillna("").astype(str).tolist()
+    if normalize:
+        from analyzer.nuance import load_glossary, normalize_text_for_scoring
+
+        gl = glossary if glossary is not None else load_glossary()
+        norm_map = gl.get("normalizations") or {}
+        scoring_texts = [normalize_text_for_scoring(t, norm_map) for t in raw_texts]
+    else:
+        scoring_texts = raw_texts
+    scored["scoring_text"] = scoring_texts
+
+    if progress_cb is not None:
+        progress_cb(0.15, "Scoring VADER baseline...")
+    vader_df = score_vader(scoring_texts)
     scored = pd.concat([scored, vader_df], axis=1)
 
     if fast:
         scored["sentiment_score"] = scored["vader_compound"].astype(float)
         scored["sentiment_label"] = scored["vader_label"]
         scored["top_emotion"] = None
+        if progress_cb is not None:
+            progress_cb(0.9, "Finalizing metrics...")
         return scored, []
 
     target_device = device or select_device()
+    if progress_cb is not None:
+        progress_cb(0.20, f"Loading Twitter-RoBERTa on {target_device}...")
     sent_df = score_transformer_sentiment(
-        texts, batch_size=batch_size, device=target_device
+        scoring_texts,
+        batch_size=batch_size,
+        device=target_device,
+        cancel_event=cancel_event,
+        progress_cb=(
+            lambda done, tot: progress_cb(
+                0.20 + 0.35 * (done / tot),
+                f"RoBERTa sentiment ({done}/{tot} batches on {target_device})...",
+            )
+            if progress_cb is not None
+            else None
+        ),
     )
+    if progress_cb is not None:
+        progress_cb(0.55, f"Loading GoEmotions on {target_device}...")
     emo_df, emotion_labels = score_emotions(
-        texts, batch_size=batch_size, device=target_device
+        scoring_texts,
+        batch_size=batch_size,
+        device=target_device,
+        cancel_event=cancel_event,
+        progress_cb=(
+            lambda done, tot: progress_cb(
+                0.55 + 0.35 * (done / tot),
+                f"GoEmotions ({done}/{tot} batches on {target_device})...",
+            )
+            if progress_cb is not None
+            else None
+        ),
     )
     scored = pd.concat([scored, sent_df, emo_df], axis=1)
     scored["sentiment_score"] = scored["sent_score"].astype(float)

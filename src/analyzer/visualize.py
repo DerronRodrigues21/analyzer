@@ -57,13 +57,27 @@ def make_sentiment_timeline_fig(metrics: dict) -> plt.Figure:
         ax_top.set_title(f"{freq_label} Sentiment Trajectory by Speaker", fontweight="bold")
         ax_top.legend(frameon=True, loc="best")
 
-        bar_width = 5 if metrics["timeline"]["freq"] == "W" else 20
+        freq = metrics["timeline"]["freq"]
+        bar_width = 5 if freq == "W" else 20
         ax_bot.bar(dates, volumes, width=bar_width, color="#94A3B8", edgecolor="white")
         ax_bot.set_ylabel("Messages")
-        ax_bot.set_xlabel("Period")
         ax_bot.set_title(f"{freq_label} Message Volume", fontweight="bold")
-        ax_bot.xaxis.set_major_formatter(mdates.DateFormatter("%b %Y"))
-        fig.autofmt_xdate()
+
+        multi_year = dates.year.nunique() > 1
+        if freq == "W":
+            step = 1 if len(dates) <= 18 else max(2, len(dates) // 14)
+            tick_dates = dates[::step]
+            fmt = "%b %d '%y" if multi_year else "%b %d"
+            ax_bot.set_xlabel("Week Starting")
+        else:
+            step = 1 if len(dates) <= 15 else max(2, len(dates) // 12)
+            tick_dates = dates[::step]
+            fmt = "%b %Y"
+            ax_bot.set_xlabel("Month")
+
+        ax_bot.set_xticks(tick_dates)
+        ax_bot.xaxis.set_major_formatter(mdates.DateFormatter(fmt))
+        plt.setp(ax_bot.get_xticklabels(), rotation=40, ha="right")
     else:
         ax_top.text(0.5, 0.5, "No timeline data", ha="center", va="center")
 

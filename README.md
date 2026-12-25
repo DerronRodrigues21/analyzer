@@ -11,7 +11,9 @@ No cloud APIs. No telemetry. All inference runs locally on your machine using Ap
 Standard sentence-level sentiment tools break down on asynchronous messaging threads:
 
 1. **Rapid-fire message bursts:** Speakers frequently split a single thought across 2–4 short lines within seconds. Merging consecutive messages from the same speaker within a configurable turn window (`--turn-gap 2` minutes) restores context before scoring.
-2. **Slang & emoji drift:** Rule-based lexicons like VADER often misclassify playful slang (`"this bug is killing me lmao 💀"`) as strongly negative. Pairing a fast **VADER baseline** with **`cardiffnlp/twitter-roberta-base-sentiment-latest`** (trained on informal social text) makes the model gap directly measurable.
+2. **Slang & emoji nuance (Two-Stage Cascade):** Rule-based lexicons like VADER—and even social transformers like RoBERTa—frequently misread casual shorthand (`u`, `rn`, `ngl`, `icl`) and context-dependent slang/emojis (`tf`, `na`, `😭😭`, `💀`).
+   - **Level 1 (Deterministic Shorthand Normalization):** Expands unambiguous shorthand on a scoring copy (`config/nuance_glossary.json`, plus optional private JSON overrides) without blindly rewriting context-dependent emojis like `😭` or `💀`.
+   - **Level 3 (Local LLM Cascade Judge):** Automatically routes ambiguous turns (disagreements, `😭`/`💀`, `tf`/`na`, or custom nuance terms) along with surrounding turns and nuance notes to a local Ollama model (e.g., `gemma3:12b`) for context-aware structured JSON re-scoring.
 3. **Export noise:** System notices, empty placeholders, and shared link blocks skew polarity scores if treated as dialogue. The parser classifies them separately so they feed **engagement metrics** (media, links, reactions) without polluting NLP scores.
 4. **Beyond positive/negative:** Scoring each merged turn with **`SamLowe/roberta-base-go_emotions`** captures 28 nuanced emotions (*approval, admiration, curiosity, amusement, joy, excitement, gratitude, annoyance, confusion*, etc.).
 
@@ -58,6 +60,8 @@ Generated from [demo_chat.txt](data/sample/demo_chat.txt) (375 synthetic message
 analyzer/
 ├── app.py                      # Local interactive Streamlit dashboard
 ├── pyproject.toml              # Package metadata, deps & `analyzer` CLI entry point
+├── config/
+│   └── nuance_glossary.json    # Public shorthand normalizations & nuance notes
 ├── data/
 │   └── sample/
 │       └── demo_chat.txt       # Synthetic multi-month demo transcript
@@ -67,6 +71,7 @@ analyzer/
 │   └── analyzer/
 │       ├── parser.py           # Parses .txt transcripts, HTML exports & .csv logs
 │       ├── preprocess.py       # Anonymizer, session splitter & burst-turn merger
+│       ├── nuance.py           # Level 1 shorthand normalizer & Level 3 Ollama cascade judge
 │       ├── sentiment.py        # VADER + Twitter-RoBERTa + GoEmotions (MPS/CUDA/CPU)
 │       ├── dynamics.py         # Initiations, latency, mirroring, heatmaps & model diff
 │       ├── visualize.py        # High-DPI PNG charts, summary.md & metrics.json
@@ -110,6 +115,9 @@ analyzer run \
 - `--session-gap 180` — silence gap in minutes defining a new session (default: `180`)
 - `--turn-gap 2` — max gap in minutes to merge rapid-fire messages into one turn (default: `2`)
 - `--batch-size 32` — transformer inference batch size (default: `32`)
+- `--glossary path/to/custom.json` — merge a private slang/nuance glossary with `config/nuance_glossary.json`
+- `--no-normalize` — disable Level 1 shorthand normalization before scoring
+- `--llm-judge` — run Level 3 local Ollama cascade judge on ambiguous turns (`--ollama-model gemma3:12b`, `--max-judge-turns 150`)
 - `--no-csv` — skip writing `turns_scored.csv` (write only charts, `metrics.json`, and `summary.md`)
 
 ### 3. Convert HTML chat exports to chronological `.txt`
@@ -127,8 +135,8 @@ streamlit run app.py
 Upload any `.txt`, `.html`, or `.csv` log locally in your browser (or click **Load Demo Chat**). Uploaded files are processed in a temporary local file and deleted immediately after parsing.
 
 In addition to the 5 chart tabs, the dashboard includes two verification & exploration tabs:
-- **Inspect & Audit** — Browse the most positive/negative turns, VADER vs. RoBERTa disagreements, emoji turns, or filter by any GoEmotion, plus run a blind random spot-check to compute human-verified accuracy %.
-- **Ask Local AI (Ollama)** — Connect to a local [Ollama](https://ollama.com) server (`localhost:11434`) to ask questions about the chat and classifier outputs using stdlib BM25 + temporal/sentiment/emotion hybrid RAG (`src/analyzer/rag.py`). Zero data leaves your machine.
+- **Inspect & Audit** — Run the **Level 3 Local LLM Nuance Judge** on flagged ambiguous turns (with live progress + override explanations), browse turn predictions, and run a blind random spot-check comparing `RoBERTa + LLM`, `Raw RoBERTa`, and `VADER` accuracy %.
+- **Ask the Model** — Connect to a local [Ollama](https://ollama.com) server (`localhost:11434`) to ask questions about the chat and classifier outputs using stdlib BM25 + temporal/sentiment/emotion hybrid RAG (`src/analyzer/rag.py`) and your nuance glossary. Zero data leaves your machine.
 
 ### 5. Run offline (after models are cached once)
 

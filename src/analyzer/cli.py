@@ -6,9 +6,11 @@ import argparse
 from pathlib import Path
 
 from analyzer.dynamics import compute_dynamics
+from analyzer.nuance import load_glossary, run_llm_cascade_judge
 from analyzer.parser import convert_html_to_txt, load_chat
 from analyzer.preprocess import anonymize_dataframe, assign_sessions_and_turns
 from analyzer.sentiment import score_turns, select_device
+from analyzer.tracker import save_run_snapshot
 from analyzer.visualize import save_outputs
 
 
@@ -55,9 +57,50 @@ def build_parser() -> argparse.ArgumentParser:
         help="Batch size for transformer inference (default: 32).",
     )
     run_p.add_argument(
+        "--glossary",
+        default=None,
+        help="Optional path to a private custom slang/nuance JSON glossary merged with defaults.",
+    )
+    run_p.add_argument(
+        "--no-normalize",
+        action="store_true",
+        help="Disable Level 1 unambiguous shorthand normalization before scoring.",
+    )
+    run_p.add_argument(
+        "--llm-judge",
+        action="store_true",
+        help="Enable Level 3 context-aware Ollama LLM cascade judge on ambiguous turns.",
+    )
+    run_p.add_argument(
+        "--ollama-model",
+        default="gemma3:12b",
+        help="Local Ollama model name for --llm-judge (default: gemma3:12b).",
+    )
+    run_p.add_argument(
+        "--ollama-url",
+        default="http://localhost:11434",
+        help="Local Ollama server URL (default: http://localhost:11434).",
+    )
+    run_p.add_argument(
+        "--max-judge-turns",
+        type=int,
+        default=150,
+        help="Max ambiguous turns routed to --llm-judge (default: 150).",
+    )
+    run_p.add_argument(
         "--no-csv",
         action="store_true",
         help="Do not write turns_scored.csv alongside charts and aggregate reports.",
+    )
+    run_p.add_argument(
+        "--track",
+        action="store_true",
+        help="Also log this run to gitignored outputs/runs/ and update run_comparison.png.",
+    )
+    run_p.add_argument(
+        "--tag",
+        default="",
+        help="Optional label for this run when --track is enabled.",
     )
 
     conv_p = sub.add_parser(
@@ -75,6 +118,7 @@ def build_parser() -> argparse.ArgumentParser:
 def _cmd_run(args: argparse.Namespace) -> None:
     input_path = Path(args.input).expanduser()
     output_dir = Path(args.output).expanduser()
+    glossary = load_glossary(custom_path=args.glossary)
 
     print(f"Loading chat from: {input_path}")
     df = load_chat(input_path)
@@ -100,8 +144,32 @@ def _cmd_run(args: argparse.Namespace) -> None:
         print(f"Scoring turns with VADER + RoBERTa + GoEmotions on device='{device}'...")
 
     scored_turns, emotion_labels = score_turns(
-        turns_df, fast=args.fast, batch_size=args.batch_size, device=device
+        turns_df,
+        fast=args.fast,
+        batch_size=args.batch_size,
+        device=device,
+        glossary=glossary,
+        normalize=not args.no_normalize,
     )
+
+    judge_stats = None
+    if args.llm_judge:
+        print(
+            f"Running Level 3 LLM cascade judge ({args.ollama_model}) "
+            f"on up to {args.max_judge_turns} ambiguous turns..."
+        )
+        scored_turns, judge_stats = run_llm_cascade_judge(
+            scored_turns,
+            model=args.ollama_model,
+            glossary=glossary,
+            base_url=args.ollama_url,
+            max_turns=args.max_judge_turns,
+        )
+        print(
+            f"LLM Judge completed: judged={judge_stats['judged_count']}/{judge_stats['candidate_count']}, "
+            f"flipped={judge_stats['flipped_count']} ({judge_stats['flip_rate_pct']:.1f}%), "
+            f"failed={judge_stats['failed_count']}"
+        )
 
     metrics = compute_dynamics(messages_df, scored_turns, emotion_labels)
     saved_paths = save_outputs(
@@ -111,6 +179,27 @@ def _cmd_run(args: argparse.Namespace) -> None:
         metrics,
         save_turns_csv=not args.no_csv,
     )
+
+    if args.track:
+        stage_name = (
+            "roberta_llm_judge"
+            if args.llm_judge
+            else ("vader_fast" if args.fast else ("roberta_norm" if not args.no_normalize else "roberta_raw"))
+        )
+        rec, run_folder, cmp_graph = save_run_snapshot(
+            messages_df,
+            scored_turns,
+            metrics,
+            stage=stage_name,
+            tag=args.tag,
+            normalize=not args.no_normalize,
+            fast=args.fast,
+            anonymize=args.anonymize,
+            judge_stats=judge_stats,
+        )
+        print(f"Tracked run '{rec['run_id']}' -> {run_folder}")
+        if cmp_graph:
+            print(f"Updated comparison graph -> {cmp_graph}")
 
     print(f"Done! Wrote {len(saved_paths)} files to {output_dir}:")
     for p in saved_paths:

@@ -8,5 +8,6 @@ __pycache__/
 build/
 dist/
 data/private/
+config/private*.json
 outputs/
 *.html

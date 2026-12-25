@@ -142,6 +142,8 @@ def build_session_index(
             nn_emo = getattr(row, "top_non_neutral_emotion", None)
             if nn_emo:
                 tags.append(f"emo={nn_emo}")
+            if bool(getattr(row, "llm_judged", False)):
+                tags.append("llm_refined")
             lines.append(f"[{ts_str}] {row.sender}: {text_clean} [{', '.join(tags)}]")
 
         transcript = "\n".join(lines)
@@ -387,18 +389,28 @@ def build_chat_messages(
     system_context: str,
     history: list[dict],
     user_query: str,
+    glossary: dict | None = None,
 ) -> list[dict]:
     """Assemble grounded chat messages for Ollama's /api/chat endpoint."""
+    from analyzer.nuance import format_glossary_for_prompt
+
+    glossary_block = format_glossary_for_prompt(glossary)
+    glossary_section = f"\n\n{glossary_block}\n" if glossary_block else "\n"
+
     system_prompt = (
         "You are a careful, objective NLP analyst reviewing a timestamped chat log "
         "and automated classifier outputs (VADER baseline, Twitter-RoBERTa sentiment, "
-        "and GoEmotions when available). Use ONLY the context below as evidence.\n\n"
+        "GoEmotions, and optional LLM-refined scores when available). "
+        "Use ONLY the context below as evidence.\n\n"
         "Guidelines:\n"
         "- Cite specific session IDs, dates, and brief quotes when answering.\n"
+        "- Respect the slang & emoji nuance guide below; judge ambiguous emojis (like 😭 or 💀) "
+        "and casual slang (like 'tf' or 'na') from surrounding conversation context.\n"
         "- Explicitly point out when the automated sentiment/emotion classifier appears "
         "to misread sarcasm, slang, inside jokes, or emojis.\n"
         "- Keep tone analytical and concise; do not invent facts or quotes.\n"
-        "- If the retrieved excerpts do not contain enough evidence, say so clearly.\n\n"
+        "- If the retrieved excerpts do not contain enough evidence, say so clearly."
+        f"{glossary_section}\n"
         f"{system_context}"
     )
 

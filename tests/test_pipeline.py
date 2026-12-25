@@ -8,6 +8,13 @@ import pandas as pd
 
 from analyzer.cli import main as cli_main
 from analyzer.dynamics import compute_dynamics
+from analyzer.nuance import (
+    format_glossary_for_prompt,
+    load_glossary,
+    normalize_text_for_scoring,
+    run_llm_cascade_judge,
+    select_cascade_candidates,
+)
 from analyzer.parser import load_chat, parse_csv, parse_html, parse_txt
 from analyzer.preprocess import anonymize_dataframe, assign_sessions_and_turns
 from analyzer.rag import (
@@ -17,6 +24,11 @@ from analyzer.rag import (
     retrieve_context,
 )
 from analyzer.sentiment import score_turns
+from analyzer.tracker import (
+    load_run_history,
+    save_run_snapshot,
+    update_run_audit_accuracy,
+)
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEMO_TXT = REPO_ROOT / "data" / "sample" / "demo_chat.txt"
@@ -240,3 +252,132 @@ def test_metrics_brief_and_chat_messages() -> None:
     assert "AGGREGATE CHAT METRICS" in msgs[0]["content"]
     assert msgs[-1] == {"role": "user", "content": "Summarize the tone."}
     assert len(msgs) == 4
+
+
+def test_level1_normalization_preserves_context_dependent_emojis() -> None:
+    gl = load_glossary(
+        extra_nuance_notes={"insideword": "playful inside joke between friends"}
+    )
+    norm_map = gl["normalizations"]
+    # Unambiguous shorthand expands cleanly without mangling substrings
+    assert normalize_text_for_scoring("ngl u r awesome rn icl", norm_map) == (
+        "honestly you are awesome right now honestly"
+    )
+    # Context-dependent emojis and 'na'/'tf' must NOT be blindly rewritten
+    assert normalize_text_for_scoring("na tf 😭😭 💀", norm_map) == "na tf 😭😭 💀"
+    # Whole-word boundary check: 'u' inside 'running' must not change
+    assert normalize_text_for_scoring("running around", norm_map) == "running around"
+    # Custom nuance notes flow into prompt guide and cascade triggers
+    prompt_block = format_glossary_for_prompt(gl)
+    assert "insideword" in prompt_block
+    assert "insideword" in gl["ambiguous_slang"]
+
+
+def test_level3_cascade_selection_and_mocked_judge() -> None:
+    gl = load_glossary()
+    turns = pd.DataFrame(
+        {
+            "turn_id": [0, 1, 2, 3],
+            "session_id": [0, 0, 0, 0],
+            "sender": ["Alex", "Sam", "Alex", "Sam"],
+            "timestamp": pd.to_datetime(
+                [
+                    "2026-01-05 10:00",
+                    "2026-01-05 10:01",
+                    "2026-01-05 10:02",
+                    "2026-01-05 10:03",
+                ]
+            ),
+            "text": [
+                "did you just push straight to main?",
+                "na lmao 😭😭",
+                "okay good, meeting at 3?",
+                "yep see you then",
+            ],
+            "vader_compound": [0.0, -0.4, 0.44, 0.0],
+            "vader_label": ["neutral", "negative", "positive", "neutral"],
+            "sent_score": [0.02, -0.65, 0.55, 0.10],
+            "sent_label": ["neutral", "negative", "positive", "neutral"],
+            "sentiment_score": [0.02, -0.65, 0.55, 0.10],
+            "sentiment_label": ["neutral", "negative", "positive", "neutral"],
+        }
+    )
+
+    cands = select_cascade_candidates(turns, glossary=gl, max_turns=10)
+    assert list(cands["turn_index"]) == [1]
+    assert "ambiguous_emoji" in cands.loc[0, "cascade_reason"]
+    assert "nuance_slang" in cands.loc[0, "cascade_reason"]
+
+    seen_prompts: list[str] = []
+
+    def fake_judge(model: str, sys_p: str, usr_p: str, url: str) -> str:
+        seen_prompts.append(usr_p)
+        assert "😭😭" in usr_p or "😭" in sys_p
+        return '{"label": "positive", "score": 0.72, "reason": "Playful laughing denial in context."}'
+
+    refined, stats = run_llm_cascade_judge(
+        turns, model="mock-llm", glossary=gl, max_turns=10, query_fn=fake_judge
+    )
+    assert stats["judged_count"] == 1
+    assert stats["flipped_count"] == 1
+    assert stats["failed_count"] == 0
+    # Context before/after target turn was provided to the judge
+    assert "did you just push straight to main?" in seen_prompts[0]
+    assert "okay good, meeting at 3?" in seen_prompts[0]
+    # Primary sentiment updated while raw RoBERTa columns stay untouched
+    assert bool(refined.loc[1, "llm_judged"]) is True
+    assert refined.loc[1, "sentiment_label"] == "positive"
+    assert refined.loc[1, "sentiment_score"] == 0.72
+    assert refined.loc[1, "sent_label"] == "negative"
+    assert refined.loc[1, "sent_score"] == -0.65
+    # Unflagged turns remain untouched
+    assert bool(refined.loc[0, "llm_judged"]) is False
+
+
+def test_run_tracker_and_comparison_graph(tmp_path: Path) -> None:
+    df = parse_txt(DEMO_TXT)
+    messages_df, turns_df = assign_sessions_and_turns(df)
+    scored_turns, emotion_labels = score_turns(turns_df, fast=True)
+    metrics = compute_dynamics(messages_df, scored_turns, emotion_labels)
+
+    runs_dir = tmp_path / "runs"
+    rec1, folder1, graph1 = save_run_snapshot(
+        messages_df,
+        scored_turns,
+        metrics,
+        stage="vader_fast",
+        tag="baseline",
+        fast=True,
+        runs_dir=runs_dir,
+    )
+    assert folder1.exists()
+    assert (folder1 / "01_sentiment_timeline.png").exists()
+    assert graph1 is not None and graph1.exists()
+
+    rec2, folder2, graph2 = save_run_snapshot(
+        messages_df,
+        scored_turns,
+        metrics,
+        stage="roberta_llm_judge",
+        tag="after_judge",
+        judge_stats={"model": "gemma3:12b", "judged_count": 20, "flipped_count": 7, "flip_rate_pct": 35.0},
+        runs_dir=runs_dir,
+    )
+    assert folder2.exists()
+    assert graph2 is not None and graph2.exists()
+
+    graph3 = update_run_audit_accuracy(
+        rec2["run_id"],
+        graded_count=15,
+        primary_acc_pct=93.3,
+        roberta_acc_pct=80.0,
+        vader_acc_pct=66.7,
+        runs_dir=runs_dir,
+    )
+    assert graph3 is not None and graph3.exists()
+
+    history = load_run_history(runs_dir)
+    assert len(history) == 2
+    assert history[0]["tag"] == "baseline"
+    assert history[1]["llm_flipped"] == 7
+    assert history[1]["audit_primary_acc_pct"] == 93.3
