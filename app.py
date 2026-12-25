@@ -624,10 +624,11 @@ with tab_audit:
 
         if "judge_stats" in st.session_state:
             js = st.session_state["judge_stats"]
+            emo_flips = js.get("emotion_flipped_count", 0)
             st.success(
                 f"Refined with **{js['model']}**: judged **{js['judged_count']}/{js['candidate_count']}** "
-                f"ambiguous turns · flipped **{js['flipped_count']}** labels (**{js['flip_rate_pct']:.1f}%**) "
-                f"· all charts updated."
+                f"turns · flipped **{js['flipped_count']}** sentiment labels (**{js['flip_rate_pct']:.1f}%**) "
+                f"· recalibrated **{emo_flips}** emotions · all charts updated."
             )
 
         st.divider()
@@ -694,6 +695,7 @@ with tab_audit:
                 "sent_score",
                 "llm_label",
                 "llm_score",
+                "llm_emotion",
                 "llm_reason",
             ]
         else:

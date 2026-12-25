@@ -381,3 +381,67 @@ def test_run_tracker_and_comparison_graph(tmp_path: Path) -> None:
     assert history[0]["tag"] == "baseline"
     assert history[1]["llm_flipped"] == 7
     assert history[1]["audit_primary_acc_pct"] == 93.3
+
+
+def test_emotion_conflict_trigger_calibration_and_rag_threshold() -> None:
+    gl = load_glossary()
+    turns = pd.DataFrame(
+        {
+            "turn_id": [0, 1],
+            "session_id": [0, 0],
+            "sender": ["Alex", "Sam"],
+            "timestamp": pd.to_datetime(["2026-01-05 10:00", "2026-01-05 10:01"]),
+            "text": [
+                "I beat your high score by 2 points!",
+                "oh I hate you so much right now",
+            ],
+            "vader_compound": [0.40, 0.57],
+            "vader_label": ["positive", "positive"],
+            "sent_score": [0.55, 0.63],
+            "sent_label": ["positive", "positive"],
+            "sentiment_score": [0.55, 0.63],
+            "sentiment_label": ["positive", "positive"],
+            "top_emotion": ["neutral", "anger"],
+            "top_emotion_score": [0.85, 0.45],
+            "top_non_neutral_emotion": ["admiration", "anger"],
+            "top_non_neutral_score": [0.08, 0.45],
+            "emo_neutral": [0.85, 0.40],
+            "emo_admiration": [0.08, 0.02],
+            "emo_anger": [0.01, 0.45],
+            "emo_amusement": [0.05, 0.12],
+        }
+    )
+
+    # Weak emotion (<0.20) on turn 0 must be suppressed in RAG transcript; turn 1 (>=0.20) shown
+    docs_before = build_session_index(pd.DataFrame(), turns)
+    tr_before = docs_before[0]["transcript"]
+    assert "emo=admiration" not in tr_before
+    assert "emo=anger" in tr_before
+
+    # Turn 1 has [sent=+0.63, emo=anger(0.45)] -> triggers sentiment_emotion_conflict
+    cands = select_cascade_candidates(turns, glossary=gl, max_turns=10)
+    assert list(cands["turn_index"]) == [1]
+    assert "sentiment_emotion_conflict" in cands.loc[0, "cascade_reason"]
+
+    def fake_judge(model: str, sys_p: str, usr_p: str, url: str) -> str:
+        assert "GoEmotions guess: anger" in usr_p
+        return (
+            '{"label": "positive", "score": 0.78, "emotion": "amusement", '
+            '"reason": "Playful mock anger banter after friendly competition."}'
+        )
+
+    refined, stats = run_llm_cascade_judge(
+        turns, model="mock-llm", glossary=gl, max_turns=10, query_fn=fake_judge
+    )
+    assert stats["judged_count"] == 1
+    assert stats["emotion_flipped_count"] == 1
+    assert refined.loc[1, "llm_emotion"] == "amusement"
+    assert refined.loc[1, "top_non_neutral_emotion"] == "amusement"
+    assert float(refined.loc[1, "emo_amusement"]) >= 0.75
+    assert float(refined.loc[1, "emo_anger"]) < 0.10
+
+    # After calibration, RAG transcript shows emo=amusement instead of emo=anger
+    docs_after = build_session_index(pd.DataFrame(), refined)
+    tr_after = docs_after[0]["transcript"]
+    assert "emo=amusement" in tr_after
+    assert "emo=anger" not in tr_after

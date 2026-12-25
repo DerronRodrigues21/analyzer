@@ -139,8 +139,13 @@ def build_session_index(
             tags = [f"sent={float(row.sentiment_score):+.2f}"]
             if has_roberta:
                 tags.append(f"vader={float(row.vader_compound):+.2f}")
+            llm_emo = getattr(row, "llm_emotion", None)
             nn_emo = getattr(row, "top_non_neutral_emotion", None)
-            if nn_emo:
+            nn_score = float(getattr(row, "top_non_neutral_score", 0.0) or 0.0)
+            if llm_emo:
+                if str(llm_emo).lower() != "neutral":
+                    tags.append(f"emo={llm_emo}")
+            elif nn_emo and nn_score >= 0.20:
                 tags.append(f"emo={nn_emo}")
             if bool(getattr(row, "llm_judged", False)):
                 tags.append("llm_refined")

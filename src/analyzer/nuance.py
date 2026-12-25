@@ -16,6 +16,50 @@ DEFAULT_GLOSSARY_PATH = REPO_ROOT / "config" / "nuance_glossary.json"
 
 _VALID_LABELS = {"positive", "neutral", "negative"}
 
+_NEGATIVE_EMOTIONS = {
+    "anger",
+    "annoyance",
+    "disapproval",
+    "disgust",
+    "sadness",
+    "grief",
+    "fear",
+    "disappointment",
+}
+_POSITIVE_EMOTIONS = {
+    "amusement",
+    "joy",
+    "love",
+    "excitement",
+    "gratitude",
+    "admiration",
+    "caring",
+    "optimism",
+    "approval",
+}
+_DEFAULT_EMOTION_CHOICES = [
+    "amusement",
+    "joy",
+    "love",
+    "excitement",
+    "admiration",
+    "approval",
+    "caring",
+    "curiosity",
+    "gratitude",
+    "optimism",
+    "surprise",
+    "confusion",
+    "annoyance",
+    "anger",
+    "sadness",
+    "disappointment",
+    "disapproval",
+    "fear",
+    "embarrassment",
+    "neutral",
+]
+
 
 def load_glossary(
     default_path: Path | str | None = DEFAULT_GLOSSARY_PATH,
@@ -147,6 +191,18 @@ def _detect_triggers(
         reasons.append("nuance_slang")
         priority += 1.8
 
+    # 4. Sentiment vs. GoEmotions polarity conflict (e.g., positive RoBERTa + anger/sadness GoEmotions)
+    if has_roberta:
+        r_score = float(getattr(row, "sent_score", 0.0))
+        nn_emo = str(getattr(row, "top_non_neutral_emotion", "") or "").strip().lower()
+        nn_score = float(getattr(row, "top_non_neutral_score", 0.0) or 0.0)
+        if nn_emo in _NEGATIVE_EMOTIONS and nn_score >= 0.20 and r_score >= 0.25:
+            reasons.append("sentiment_emotion_conflict")
+            priority += 2.2 + nn_score
+        elif nn_emo in _POSITIVE_EMOTIONS and nn_score >= 0.25 and r_score <= -0.30:
+            reasons.append("sentiment_emotion_conflict")
+            priority += 2.0 + nn_score
+
     return reasons, priority
 
 
@@ -230,8 +286,11 @@ def _build_turn_context(
     )
 
 
-def _parse_judge_json(raw_text: str) -> tuple[str, float, str] | None:
-    """Parse and validate {label, score, reason} returned by Ollama."""
+def _parse_judge_json(
+    raw_text: str,
+    valid_emotions: set[str] | None = None,
+) -> tuple[str, float, str | None, str] | None:
+    """Parse and validate {label, score, emotion, reason} returned by Ollama."""
     cleaned = raw_text.strip()
     # Strip markdown code fences if model wrapped JSON anyway
     if cleaned.startswith("```"):
@@ -257,8 +316,13 @@ def _parse_judge_json(raw_text: str) -> tuple[str, float, str] | None:
     except (TypeError, ValueError):
         score = 0.5 if label == "positive" else (-0.5 if label == "negative" else 0.0)
     score = max(-1.0, min(1.0, round(score, 4)))
+
+    raw_emo = str(obj.get("emotion", "") or "").strip().lower()
+    allowed = valid_emotions if valid_emotions is not None else set(_DEFAULT_EMOTION_CHOICES)
+    emotion = raw_emo if raw_emo in allowed else None
+
     reason = str(obj.get("reason", "")).strip()[:240]
-    return label, score, reason
+    return label, score, emotion, reason
 
 
 def _query_ollama_judge(
@@ -315,7 +379,12 @@ def run_llm_cascade_judge(
     out["cascade_reason"] = ""
     out["llm_label"] = pd.Series([None] * len(out), dtype=object)
     out["llm_score"] = np.nan
+    out["llm_emotion"] = pd.Series([None] * len(out), dtype=object)
     out["llm_reason"] = ""
+
+    emo_cols = [c for c in out.columns if c.startswith("emo_")]
+    available_emotions = [c[4:] for c in emo_cols] if emo_cols else list(_DEFAULT_EMOTION_CHOICES)
+    valid_emo_set = set(available_emotions) | {"neutral"}
 
     gl = glossary or load_glossary()
     candidates = select_cascade_candidates(
@@ -327,20 +396,24 @@ def run_llm_cascade_judge(
             "candidate_count": 0,
             "judged_count": 0,
             "flipped_count": 0,
+            "emotion_flipped_count": 0,
             "flip_rate_pct": 0.0,
             "failed_count": 0,
         }
 
     glossary_block = format_glossary_for_prompt(gl)
+    emo_choices_str = ", ".join(sorted(e for e in valid_emo_set if e != "neutral") + ["neutral"])
     system_prompt = (
-        "You are a nuanced conversational sentiment judge scoring ONE target message turn "
+        "You are a nuanced conversational sentiment and emotion judge scoring ONE target message turn "
         "in an informal chat between friends/peers.\n"
         "Use the surrounding messages and the slang/emoji nuance guide below to understand "
-        "sarcasm, playful teasing, shock, humor, and casual phrasing.\n\n"
+        "humor, banter, teasing, sarcasm, shock, and casual phrasing—do NOT mistake playful roasting "
+        "or exaggerated slang for genuine anger or sadness.\n\n"
         f"{glossary_block}\n\n"
-        "Return ONLY valid JSON with exactly these three keys:\n"
+        "Return ONLY valid JSON with exactly these four keys:\n"
         '{"label": "positive" | "neutral" | "negative", '
         '"score": <float from -1.0 to 1.0>, '
+        f'"emotion": <one of: {emo_choices_str}>, '
         '"reason": "<concise 1-sentence justification>"}'
     )
 
@@ -351,6 +424,7 @@ def run_llm_cascade_judge(
     total = len(candidates)
     judged = 0
     flipped = 0
+    emo_flipped = 0
     failed = 0
 
     for step, cand in enumerate(candidates.itertuples(index=False), start=1):
@@ -360,33 +434,71 @@ def run_llm_cascade_judge(
         target_text = str(row["text"]).replace("\n", " / ").strip()
         initial_label = str(row["sentiment_label"])
         initial_score = float(row["sentiment_score"])
+        initial_emo = str(row.get("top_non_neutral_emotion") or "")
+        initial_emo_score = float(row.get("top_non_neutral_score") or 0.0)
+        emo_hint = (
+            f" | GoEmotions guess: {initial_emo} ({initial_emo_score:.2f})"
+            if initial_emo
+            else ""
+        )
 
         user_prompt = (
             f"Previous messages in this session:\n{before_ctx}\n\n"
             f"TARGET TURN to score:\n  {row['sender']}: {target_text}\n\n"
             f"Next message in this session:\n{after_ctx}\n\n"
-            f"Initial classifier guess: {initial_label} ({initial_score:+.2f}) "
+            f"Initial classifier guess: {initial_label} ({initial_score:+.2f}){emo_hint} "
             f"[trigger: {cand.cascade_reason}]\n"
-            "Score the TARGET TURN's true conversational sentiment in context."
+            "Score the TARGET TURN's true conversational sentiment and emotion in context."
         )
 
         try:
             raw_reply = caller(model, system_prompt, user_prompt, base_url)
-            parsed = _parse_judge_json(raw_reply)
+            parsed = _parse_judge_json(raw_reply, valid_emotions=valid_emo_set)
         except Exception:  # noqa: BLE001
             parsed = None
 
         if parsed is None:
             failed += 1
         else:
-            llm_lbl, llm_sc, llm_rsn = parsed
+            llm_lbl, llm_sc, llm_emo, llm_rsn = parsed
             out.at[pos, "llm_judged"] = True
             out.at[pos, "cascade_reason"] = cand.cascade_reason
             out.at[pos, "llm_label"] = llm_lbl
             out.at[pos, "llm_score"] = llm_sc
+            out.at[pos, "llm_emotion"] = llm_emo
             out.at[pos, "llm_reason"] = llm_rsn
             out.at[pos, "sentiment_label"] = llm_lbl
             out.at[pos, "sentiment_score"] = llm_sc
+
+            # Calibrate GoEmotions columns when LLM provided a valid emotion
+            if llm_emo and emo_cols:
+                old_emo = initial_emo.strip().lower()
+                if llm_emo != old_emo:
+                    emo_flipped += 1
+                    # Dampen previous conflicting GoEmotions prediction
+                    old_col = f"emo_{old_emo}"
+                    if old_emo and old_col in out.columns and old_emo != "neutral":
+                        out.at[pos, old_col] = round(float(out.at[pos, old_col]) * 0.15, 4)
+                target_col = f"emo_{llm_emo}"
+                if target_col in out.columns:
+                    if llm_emo == "neutral":
+                        out.at[pos, target_col] = max(float(out.at[pos, target_col]), 0.80)
+                        if "top_emotion" in out.columns:
+                            out.at[pos, "top_emotion"] = "neutral"
+                        if "top_emotion_score" in out.columns:
+                            out.at[pos, "top_emotion_score"] = out.at[pos, target_col]
+                    else:
+                        boosted = max(float(out.at[pos, target_col]), 0.75)
+                        out.at[pos, target_col] = round(boosted, 4)
+                        if "top_emotion" in out.columns:
+                            out.at[pos, "top_emotion"] = llm_emo
+                        if "top_emotion_score" in out.columns:
+                            out.at[pos, "top_emotion_score"] = round(boosted, 4)
+                        if "top_non_neutral_emotion" in out.columns:
+                            out.at[pos, "top_non_neutral_emotion"] = llm_emo
+                        if "top_non_neutral_score" in out.columns:
+                            out.at[pos, "top_non_neutral_score"] = round(boosted, 4)
+
             judged += 1
             if llm_lbl != initial_label:
                 flipped += 1
@@ -399,6 +511,7 @@ def run_llm_cascade_judge(
         "candidate_count": int(total),
         "judged_count": int(judged),
         "flipped_count": int(flipped),
+        "emotion_flipped_count": int(emo_flipped),
         "flip_rate_pct": round(100.0 * flipped / judged, 1) if judged else 0.0,
         "failed_count": int(failed),
     }
