@@ -278,7 +278,7 @@ with st.sidebar:
     anonymize = st.checkbox("Anonymize speakers (Speaker A / B)", value=True, disabled=is_running)
     fast_mode = st.checkbox("Fast mode (VADER baseline only)", value=False, disabled=is_running)
     normalize_slang = st.checkbox(
-        "Normalize shorthand slang (Level 1)",
+        "Normalize shorthand slang",
         value=True,
         help="Expands unambiguous shorthand (u, rn, ngl, icl, wbu) before scoring. "
         "Leaves context-dependent emojis (😭, 💀) untouched for context-aware judging.",
@@ -535,7 +535,7 @@ with tab_cmp:
 # Tab 6: Inspect & Audit
 # ---------------------------------------------------------------------------
 with tab_audit:
-    st.subheader("Level 3: Local LLM Nuance Judge (Cascade)")
+    st.subheader("Local LLM Nuance Judge (Cascade)")
     st.caption(
         "Routes ambiguous turns (context-dependent emojis like 😭/💀, slang like tf/na, "
         "and large VADER vs. RoBERTa disagreements) with surrounding messages to your local Ollama model "
