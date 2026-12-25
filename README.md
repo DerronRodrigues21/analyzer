@@ -1,4 +1,4 @@
-# analyzer
+# Analyzer
 
 A **100% local-first NLP & conversational dynamics pipeline** for analyzing sentiment, multi-label emotions, and interaction patterns in timestamped chat logs (`.txt`, `.html`, or `.csv`).
 
